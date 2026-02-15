@@ -1,0 +1,71 @@
+<div *ngIf="isUploadModuleOpen()" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 backdrop-blur-sm">
+  <div class="bg-white rounded-xl shadow-2xl overflow-hidden w-[90%] max-w-3xl flex flex-col md:flex-row relative">
+    
+    <!-- LEFT PREVIEW SECTION -->
+    <div class="hidden md:flex w-1/2 bg-gray-900 items-center justify-center">
+      <div class="text-white text-center p-6">
+        <h2 class="text-3xl font-bold mb-3">Upload Your Video</h2>
+        <p class="text-sm text-gray-300">Share your content with the world!</p>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM SECTION -->
+    <div class="flex-1 p-6 relative">
+      <button (click)="close()" class="absolute right-4 top-4 text-gray-400 hover:text-gray-600 transition">
+        <mat-icon class="material-symbols-outlined text-[22px]">close</mat-icon>
+      </button>
+
+      <!-- VIDEO PREVIEW -->
+      <div class="flex flex-col items-center mb-4">
+        <div class="w-40 h-24 rounded-md overflow-hidden border-2 border-blue-500 shadow-sm">
+          <video *ngIf="previewVideo()" [src]="previewVideo()" controls class="object-cover w-full h-full"></video>
+          <div *ngIf="!previewVideo()" class="w-full h-full flex items-center justify-center text-gray-400 text-xs bg-gray-100">
+            No Video
+          </div>
+        </div>
+        <label class="mt-2 cursor-pointer text-xs text-blue-600 hover:underline font-medium">
+          <input type="file" accept="video/*" hidden (change)="onFileSelected($event)" />
+          Choose Video
+        </label>
+      </div>
+
+      <!-- FORM -->
+      <form [formGroup]="uploadForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-3">
+
+        <input type="text" formControlName="video_title" placeholder="Video Title"
+          class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none" />
+        <small class="text-red-500" *ngIf="f['video_title'].touched && f['video_title'].invalid">
+          Title is required (min 3 chars)
+        </small>
+
+        <input type="text" formControlName="tags" placeholder="Tags (comma separated)"
+          class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none" />
+
+        <label class="flex items-center gap-2 text-sm text-gray-700 mt-1">
+          <input type="checkbox" formControlName="visible" class="accent-blue-600">
+          Visible to others
+        </label>
+
+        <button type="submit"
+          [disabled]="!uploadForm.valid || isLoading()"
+          class="mt-3 cursor-pointer flex items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-md transition disabled:opacity-50">
+
+          <mat-icon *ngIf="isLoading()" class="animate-spin material-symbols-outlined"
+            style="color: white; font-size: 20px;">refresh</mat-icon>
+
+          Upload Video
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div *ngIf="toast().message"
+     class="fixed top-5 right-5 px-4 py-2 rounded-md shadow-lg text-white z-[9999] animate-fade-in-up transition"
+     [ngClass]="{
+       'bg-green-600': toast().type === 'success',
+       'bg-red-600': toast().type === 'error'
+     }">
+  {{ toast().message }}
+</div>

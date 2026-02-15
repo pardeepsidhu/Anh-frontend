@@ -1,0 +1,347 @@
+<div class="w-full h-full flex flex-col p-3 bg-gray-100">
+  <div class="flex justify-between items-center">
+    <div class="h-10 flex justify-between items-center ">
+      <h1 class="text-lg font-medium">Content Uploaded</h1>
+    </div>
+    <div class="flex justify-center gap-3 h-full-w-20">
+      <button (click)="downloadSelectedVideos()" [disabled]="isDeleteLoading"
+        class="px-3 m-[5px] py-1 text-blue-600 cursor-pointer rounded-sm bg-white shadow-md">
+        <span *ngIf="!isDownloading">Export</span>
+        <span *ngIf="isDownloading">Exporting</span>
+
+      </button>
+      <button (click)="isUploadModuleOpen.set(true)"
+        class="px-3 m-[5px] py-1 text-white cursor-pointer flex items-center rounded-sm bg-blue-600 shadow-md">
+        <mat-icon class="color-white material-symbols-outlined h flex items-center text-white text-sm">
+          add
+        </mat-icon>
+        Upload Video
+      </button>
+    </div>
+  </div>
+
+  <div class="w-full h-full shadow-md rounded-md gap-0 bg-white">
+    <div class="p-2 pb-0 flex flex-col gap-2 w-full h-30">
+      <div class="flex items-center border-b-1 border-gray-200 justify-between w-full p-3 pb-0">
+
+        <!-- Tabs -->
+        <div class="flex items-center gap-1">
+          <ng-container *ngFor="let tab of tabs">
+            <button
+              class="mx-1 py-1 px-3 cursor-pointer flex flex-col items-center justify-center text-sm text-blue-500 rounded-md hover:bg-blue-600 hover:text-white transition">
+              <span class="flex items-center pr-2">
+                <mat-icon class="!text-[20px] relative button-4 material-symbols-outlined">
+                  {{tab.icon}}
+                </mat-icon>
+                <span>{{tab.name}}</span>
+              </span>
+              <div *ngIf="tab.name===currentTab" class="w-full h-[2px] bg-blue-500 mt-1"></div>
+            </button>
+          </ng-container>
+        </div>
+
+        <!-- Search & Visibility Filter -->
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <mat-icon style="color: gray;"
+              class="!text-[20px] absolute left-2 top-1/2 -translate-y-1/2 text-gray-200 material-symbols-outlined">
+              search
+            </mat-icon>
+            <input type="text" placeholder="Search..."
+              class="pl-8 pr-3 py-1 text-sm rounded-md outline-none focus:ring-2 shadow-sm border border-gray-200 focus:ring-blue-300 text-gray-800"
+              (input)="onSearchChange($event.target.value)" />
+          </div>
+
+          <select (change)="changeVisibleStatus($event)"
+            class="px-3 py-1 text-sm border-1 border-gray-200 rounded-md text-gray-500 outline-none focus:ring-2 focus:ring-blue-300">
+            <option value="">All</option>
+            <option value="true">Visible</option>
+            <option value="false">Hidden</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Filters -->
+      <div class="flex flex-wrap gap-4 items-center w-full justify-between pr-25 text-white rounded-md">
+
+        <!-- Tag Dropdown -->
+        <div>
+          <select (change)="tagChanged($event)"
+            class="px-2 py-2  rounded-md focus:ring-2 shadow-sm border border-gray-200 focus:ring-blue-300 text-gray-600">
+            <option value="">All Tags</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Technology">Technology</option>
+          </select>
+        </div>
+
+        <!-- Content Type Dropdown -->
+        <div>
+          <select
+            class="px-2 py-2  rounded-md focus:ring-2 shadow-sm border border-gray-200 focus:ring-blue-300 text-gray-600">
+            <option>Content Type</option>
+            <option>Videos</option>
+            <option>Podcasts</option>
+          </select>
+        </div>
+
+        <!-- Time Filter Dropdown -->
+        <div>
+          <select
+            class="px-2 py-2 rounded-md focus:ring-2 shadow-sm border border-gray-200 focus:ring-blue-300 text-gray-600"
+            (change)="onTimeChange($event)">
+            <option value="">Select Time</option>
+            <option value="today">Today</option>
+            <option value="lastWeek">Last Week</option>
+            <option value="lastMonth">Last Month</option>
+            <option value="lastYear">Last Year</option>
+          </select>
+        </div>
+
+
+        <!-- Date Filter -->
+        <div class="flex gap-2">
+         <input
+  type="date"
+  class="px-2 py-2 rounded-md focus:ring-2 shadow-sm border border-gray-200 focus:ring-blue-300 text-gray-600"
+  (change)="onDateChange($event.target.value)"
+/>
+        </div>
+
+        <!-- Multi-Select Options -->
+        <div
+          class="px-2 py-2 gap-1 rounded-md focus:ring-2 shadow-sm border border-gray-200 focus:ring-blue-300 text-gray-600">
+          <label class="font-medium">Select Multiple </label>
+          <label><input [checked]="videos().length > 0 && videos().length === selectedIds().length"
+              (change)="toggleSelectAll()" type="checkbox" class="cursor-pointer" value={{true}} /></label>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="w-full bg-blue-700 h-10 px-6 flex justify-between items-center">
+      <span class="text-md text-white font-medium">{{selectedIds().length}} items selected</span>
+      <div class="flex gap-1 h-full">
+        <button (click)="deleteMuitple()"
+          class="px-2 m-[5px] py-1 text-white cursor-pointer flex items-center border-2 border-white rounded-md bg-blue-600 shadow-md">
+          <mat-icon class="color-white material-symbols-outlined h flex items-center text-white text-sm leading-none">
+            delete
+          </mat-icon>
+          Delete
+        </button>
+        <div class="w-[1px] py-2 h-full">
+          <div class="w-[1px] h-full bg-white"></div>
+        </div>
+
+        <!-- Visible All Toggle -->
+        <div class="flex items-center gap-2 ml-1">
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer" />
+            <div
+              class="w-10 h-5 bg-gray-300 rounded-full peer-checked:bg-blue-500 peer-checked:ring-2 peer-checked:ring-blue-300 transition-all">
+            </div>
+            <div
+              class="absolute top-[2px] left-[2px] w-4 h-4 bg-white rounded-full transition-all peer-checked:translate-x-5">
+            </div>
+          </label>
+          <span class="text-white text-sm font-medium">Visible All</span>
+        </div>
+
+      </div>
+    </div>
+
+
+    <div class="overflow-x-auto bg-white px-2">
+      <table class="min-w-full text-sm text-left text-gray-700 border-collapse max-h-full">
+        <thead class="text-gray-600 font-small border-b-2 border-gray-300 text-xs uppercase">
+          <tr>
+            <th class="px-4 py-2">
+              <input type="checkbox" class="accent-blue-500"
+                [checked]="videos().length > 0 && videos().length === selectedIds().length"
+                (change)="toggleSelectAll()" />
+            </th>
+
+            <th class="px-4 py-2">S.No</th>
+            <th class="px-4 py-2">About Video</th>
+            <th class="px-4 py-2">Tag Used</th>
+            <th class="px-4 py-2">Size</th>
+            <th class="px-4 py-2">Status</th>
+            <th class="px-4 py-2">Uploaded Date</th>
+            <th class="px-4 py-2">Converted</th>
+            <th class="px-4 py-2 text-center">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody *ngIf="!initialLoading()">
+          <ng-container *ngFor="let video of videos(); let i = index">
+            <tr class="border-b-1 border-gray-200 hover:bg-gray-50 transition">
+              <td class="px-4 py-2">
+                <input type="checkbox" [checked]="selectedIds().includes(video.id)" (change)="toggleSelection(video.id)"
+                  class="accent-blue-500" />
+
+              </td>
+              <td class="px-4 py-2 font-medium">{{i + 1}}</td>
+              <td class="px-4 py-2 flex items-center gap-3">
+                <!-- Clickable video thumbnail -->
+                <a [href]="video.videoUrl" target="_blank" class="relative w-16 h-10 rounded overflow-hidden shadow-sm">
+                  <video class="w-full h-full object-cover" [src]="video.videoUrl" muted preload="metadata"
+                    playsinline></video>
+                  <div
+                    class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition">
+                    <span class="text-white font-bold text-sm">▶</span>
+                  </div>
+                </a>
+                <div class="flex flex-col">
+                  <p class="font-medium text-gray-800">{{video.video_title}}</p>
+                  <p class="font-medium text-gray-500">{{ formatDate(video.uploaded_date) }}</p>
+                </div>
+              </td>
+
+              <td class="px-4 py-2 text-center">{{(video.tags)?.length}}</td>
+              <td class="px-4 py-2 text-center">
+                {{ ((video.size / 1024 / 1024) | number:'1.2-2') }} MB
+              </td>
+
+              <td class="px-4 py-2 text-center">
+                <label class="relative inline-flex items-center cursor-disabled">
+                  <input type="checkbox" disabled class="sr-only peer" [checked]="video.visible" />
+                  <div
+                    class="w-10 h-5 bg-gray-300 rounded-full peer-checked:bg-blue-500 peer-checked:ring-2 peer-checked:ring-blue-300 transition-all">
+                  </div>
+                  <div
+                    class="absolute top-[2px] left-[2px] w-4 h-4 bg-white rounded-full transition-all peer-checked:translate-x-5">
+                  </div>
+                  <p class="ml-1">{{video.visible? "Visible":"Hidden"}}</p>
+                </label>
+
+
+              </td>
+              <td class="px-4 py-2 text-center">
+                {{ formatDate(video.uploaded_date) }}
+              </td>
+              <td class="px-4 py-2 text-center">
+                {{video.converted ? '✅' : '❌'}}
+              </td>
+              <td class="px-4 py-2 flex justify-center gap-2">
+                <button
+                  class="hover:bg-blue-600 text-blue-500 hover:text-white px-2 border border-gray-200 cursor-pointer py-1 rounded text-xs flex items-center gap-1">
+                  <mat-icon class="material-symbols-outlined cursor-not-allowed text-[16px]">edit</mat-icon>
+                </button>
+                <button (click)="deleteOneClicked(video.id)"
+                  class="hover:bg-blue-600 text-blue-500 hover:text-white px-2 border border-gray-200 cursor-pointer py-1 rounded text-xs flex items-center gap-1">
+                  <mat-icon class="material-symbols-outlined text-[16px]">delete</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+
+        <tbody *ngIf="initialLoading()">
+
+          <tr *ngFor="let _ of [1,2,3,4,5]" class="border-b border-gray-200 animate-pulse">
+            <td class="px-4 py-2">
+              <div class="h-4 w-4 bg-gray-300 rounded"></div>
+            </td>
+            <td class="px-4 py-2">
+              <div class="h-4 w-6 bg-gray-300 rounded"></div>
+            </td>
+            <td class="px-4 py-2 flex items-center gap-3">
+              <div class="w-16 h-10 bg-gray-300 rounded shadow-sm"></div>
+              <div class="flex flex-col gap-1">
+                <div class="h-4 w-32 bg-gray-300 rounded"></div>
+                <div class="h-3 w-24 bg-gray-200 rounded"></div>
+              </div>
+            </td>
+            <td class="px-4 py-2 text-center">
+              <div class="h-4 w-10 bg-gray-300 rounded mx-auto"></div>
+            </td>
+            <td class="px-4 py-2 text-center">
+              <div class="h-4 w-12 bg-gray-300 rounded mx-auto"></div>
+            </td>
+            <td class="px-4 py-2 text-center">
+              <div class="h-4 w-10 bg-gray-300 rounded mx-auto"></div>
+            </td>
+            <td class="px-4 py-2 text-center">
+              <div class="h-4 w-14 bg-gray-300 rounded mx-auto"></div>
+            </td>
+            <td class="px-4 py-2 text-center">
+              <div class="h-4 w-6 bg-gray-300 rounded mx-auto"></div>
+            </td>
+            <td class="px-4 py-2 flex justify-center gap-2">
+              <div class="h-4 w-10 bg-gray-300 rounded"></div>
+              <div class="h-4 w-10 bg-gray-300 rounded"></div>
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+
+    <div class="flex w-full  justify-between pr-5 pl-2 shadow-md bg-white items-center">
+      <div class="flex items-center justify-center gap-2 py-1 pb-3 select-none">
+
+        <button (click)="prevPage()" [disabled]="currentPage === 1"
+          class="px-2 py-1 rounded text-blue-600 hover:bg-blue-100 disabled:opacity-40 transition">
+          <mat-icon class="material-symbols-outlined text-[18px] align-middle">chevron_left</mat-icon>
+        </button>
+
+        <ng-container *ngFor="let page of pages">
+          <button *ngIf="page !== '...'; else dots" (click)="goToPage(page)" [class.bg-blue-600]="page === currentPage"
+            [class.text-white]="page === currentPage"
+            class="w-8 h-8 flex items-center justify-center rounded-md text-blue-600 hover:bg-blue-100 font-medium transition">
+            {{ page }}
+          </button>
+          <ng-template #dots>
+            <span class="w-8 h-8 flex items-center justify-center text-gray-400">...</span>
+          </ng-template>
+        </ng-container>
+
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+          class="px-2 py-1 rounded text-blue-600 hover:bg-blue-100 disabled:opacity-40 transition">
+          <mat-icon class="material-symbols-outlined text-[18px] align-middle">chevron_right</mat-icon>
+        </button>
+
+      </div>
+      <span class="text-gray-400">{{videos().length}} results</span>
+    </div>
+  </div>
+</div>
+
+
+
+
+<div *ngIf="showConfirm()" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 backdrop-blur-sm">
+  <div class="bg-white p-6 rounded-xl shadow-xl w-[90%] max-w-sm text-center">
+    <h2 class="text-lg font-semibold text-gray-800 mb-2">Confirm Delete</h2>
+    <p class="text-gray-500 mb-6">Are you sure you want to delete?</p>
+
+    <div class="flex justify-center gap-4">
+      <button (click)="cancelDelete()" [disabled]='isDeleteLoading'
+        class="px-4 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 transition">
+        Cancel
+      </button>
+
+      <button [disabled]='isDeleteLoading' (click)="delete()"
+        class="px-4 py-2 rounded-md bg-red-500 text-white flex items-center hover:bg-red-600 transition">
+        <mat-icon *ngIf="isDeleteLoading" class="animate-spin material-symbols-outlined"
+          style="color: white; font-size: 20px;">refresh</mat-icon>
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+<div *ngIf="toast().message"
+  class="fixed top-5 right-5 px-4 py-2 rounded-md shadow-lg text-white z-[9999] animate-fade-in-up transition"
+  [ngClass]="{
+       'bg-green-600': toast().type === 'success',
+       'bg-red-600': toast().type === 'error'
+     }">
+  {{ toast().message }}
+</div>
+
+<app-video-upload [refresh]="refresh" [isUploadModuleOpen]="isUploadModuleOpen"></app-video-upload>

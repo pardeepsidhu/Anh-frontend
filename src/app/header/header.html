@@ -1,0 +1,91 @@
+<div
+  class="w-full flex shadow-md border-b border-gray-300 shadow-gray-300 gap-5 pr-8 items-center h-16 justify-end bg-white"
+>
+  <!-- Search -->
+  <div class="relative w-72 h-10">
+    <mat-icon
+      class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xl"
+      style="color: #9ca3af;"
+    >
+      search
+    </mat-icon>
+    <input
+      type="text"
+      placeholder="Search..."
+      class="w-full h-full border border-gray-300 rounded-3xl pl-10 pr-3 text-gray-700 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-300"
+    />
+  </div>
+
+  <!-- Notification -->
+  <mat-icon
+    class="material-symbols-outlined text-gray-600 cursor-pointer text-xl"
+    style="color: #9ca3af;"
+  >
+    notifications
+  </mat-icon>
+
+  <!-- Profile -->
+  <div
+    class="w-50 rounded-full flex items-center justify-between gap-2 px-1 py-2 h-10 border border-gray-200"
+  >
+    <img
+      *ngIf="profile().profileUrl"
+      [src]="profile().profileUrl"
+      alt="User avatar"
+      class="rounded-full h-8 w-8 bg-gray-300"
+    />
+
+    <img
+      *ngIf="!profile().profileUrl"
+      src="profile.jpeg"
+      alt="User avatar"
+      class="rounded-full h-8 w-8 bg-gray-300"
+    />
+
+    <div class="flex flex-col leading-[1.2]">
+      <p class="text-[11px] font-medium text-gray-500 m-0 p-0">Welcome back</p>
+      <p class="text-[13px] font-bold text-gray-800 m-0 p-0">
+        {{ profile().name }}
+      </p>
+    </div>
+
+    <button
+      class="ml-1 mt-1 mx-3 cursor-pointer rounded-full p-1 transition-colors "
+      (click)="openConfirm()"
+    >
+      <mat-icon
+        class="material-symbols-outlined text-gray-600 text-lg"
+        style="color: #9ca3af;"
+      >
+        logout
+      </mat-icon>
+    </button>
+  </div>
+</div>
+
+
+<div
+  *ngIf="showConfirm()"
+  class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 backdrop-blur-sm"
+>
+  <div class="bg-white p-6 rounded-xl shadow-xl w-[90%] max-w-sm text-center">
+    <h2 class="text-lg font-semibold text-gray-800 mb-2">Confirm Logout</h2>
+    <p class="text-gray-500 mb-6">Are you sure you want to log out?</p>
+
+    <div class="flex justify-center gap-4">
+      <button
+        (click)="cancelLogout()"
+        class="px-4 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 transition"
+      >
+        Cancel
+      </button>
+
+      <button
+        (click)="confirmLogout()"
+        class="px-4 py-2 rounded-md bg-red-500 text-white hover:bg-red-600 transition"
+      >
+        Logout
+      </button>
+    </div>
+  </div>
+</div>
