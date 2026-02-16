@@ -275,9 +275,17 @@
           </tr>
         </tbody>
 
+
+
       </table>
     </div>
 
+      <div *ngIf="videos().length === 0 && !initialLoading()" 
+     class="flex flex-col items-center tems-center w-full  py-10 text-gray-600">
+  <mat-icon class="text-5xl mb-2 text-gray-400">videocam_off</mat-icon>
+  <p class="text-lg font-medium">No video found</p>
+  <p class="text-sm text-gray-500">Please add some videos to get started.</p>
+</div>
 
     <div class="flex w-full  justify-between pr-5 pl-2 shadow-md bg-white items-center">
       <div class="flex items-center justify-center gap-2 py-1 pb-3 select-none">
