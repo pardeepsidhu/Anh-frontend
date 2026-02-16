@@ -22,6 +22,7 @@ export class Contentuploaded {
     { name: 'Images', icon: 'image' },
   ];
   currentTab='Video'
+  totalVideos:number=0
   selectedIds=signal<string[]>([])
   isUploadModuleOpen: WritableSignal<boolean> = signal(false);
   initialLoading: WritableSignal<boolean> = signal(true);
@@ -91,6 +92,7 @@ export class Contentuploaded {
       this.videos.set(response.videos);
       this.totalPages = response.totalPages;
       this.currentPage = response.currentPage;
+      this.totalVideos=response.total
     } catch (err) {
       console.error('Failed to fetch videos:', err);
       this.videos.set([]);
