@@ -1,4 +1,4 @@
 
 export const environment = {
-  apiUrl: 'https://annh-backend.onrender.com/api/v1', 
+  apiUrl: 'https://an-l2zj.onrender.com/api/v1', 
 };
